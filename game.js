@@ -14,6 +14,12 @@ const COLORS = [
   '#90caf9', // J - pale blue
   '#ffb74d', // L - orange
   '#9e9e9e', // tuerca - gray
+  '#5c6bc0', // bomba - indigo
+  '#5c6bc0', // rayo
+  '#5c6bc0', // tinte
+  '#5c6bc0', // gravedad
+  '#5c6bc0', // congelar
+  '#f06292', // comodín - pink
 ];
 
 const PIECES = [
@@ -26,10 +32,29 @@ const PIECES = [
   [[6,0,0],[6,6,6],[0,0,0]],                  // J
   [[0,0,7],[7,7,7],[0,0,0]],                  // L
   [[8,8,8],[8,0,8],[8,8,8]],                  // tuerca
+  [[9]],                                       // bomba
+  [[10]],                                      // rayo
+  [[11]],                                      // tinte
+  [[12]],                                      // gravedad
+  [[13]],                                      // congelar
 ];
 
 const LINE_SCORES = [0, 100, 300, 500, 800];
 const NUT_CHANCE = 0.05; // probabilidad de que salga la tuerca
+const POWERUP_CHANCE = 0.05; // probabilidad de que salga un power-up (cualquiera de los 5)
+const FREEZE_MS = 5000;
+const BLAST_SCORE = 10; // puntos por bloque destruido con bomba o rayo
+
+const BOMB = 9, BOLT = 10, TINT = 11, GRAVITY = 12, FREEZE = 13, WILD = 14;
+const POWERUPS = [BOMB, BOLT, TINT, GRAVITY, FREEZE];
+const ICONS = {
+  [BOMB]: '💣',
+  [BOLT]: '⚡',
+  [TINT]: '🎨',
+  [GRAVITY]: '⬇️',
+  [FREEZE]: '❄️',
+  [WILD]: '★',
+};
 
 const canvas = document.getElementById('board');
 const ctx = canvas.getContext('2d');
@@ -48,14 +73,18 @@ const themeText = document.getElementById('theme-text');
 const GRID_COLORS = { dark: '#22222e', light: '#e1e3ee' };
 const BLOCK_EDGE = { dark: null, light: 'rgba(0,0,0,0.35)' };
 
-let board, current, next, score, lines, level, paused, gameOver, lastTime, dropAccum, dropInterval, animId;
+let board, current, next, score, lines, level, paused, gameOver, lastTime, dropAccum, dropInterval, freezeMs, animId;
 
 function createBoard() {
   return Array.from({ length: ROWS }, () => new Array(COLS).fill(0));
 }
 
 function randomPiece() {
-  const type = Math.random() < NUT_CHANCE ? 8 : Math.floor(Math.random() * 7) + 1;
+  const roll = Math.random();
+  let type;
+  if (roll < NUT_CHANCE) type = 8;
+  else if (roll < NUT_CHANCE + POWERUP_CHANCE) type = POWERUPS[Math.floor(Math.random() * POWERUPS.length)];
+  else type = Math.floor(Math.random() * 7) + 1;
   const shape = PIECES[type].map(row => [...row]);
   return { type, shape, x: Math.floor(COLS / 2) - Math.floor(shape[0].length / 2), y: 0 };
 }
@@ -104,7 +133,8 @@ function merge() {
 function clearLines() {
   let cleared = 0;
   for (let r = ROWS - 1; r >= 0; r--) {
-    if (board[r].every(v => v !== 0)) {
+    const gaps = board[r].filter(v => v === 0).length;
+    if (gaps === 0 || (gaps === 1 && board[r].includes(WILD))) {
       board.splice(r, 1);
       board.unshift(new Array(COLS).fill(0));
       cleared++;
@@ -113,11 +143,59 @@ function clearLines() {
   }
   if (cleared) {
     lines += cleared;
-    score += (LINE_SCORES[cleared] || 0) * level;
+    score += (LINE_SCORES[Math.min(cleared, 4)]) * level;
     level = Math.floor(lines / 10) + 1;
     dropInterval = Math.max(100, 1000 - (level - 1) * 90);
     updateHUD();
   }
+}
+
+function destroyCell(r, c) {
+  if (!board[r][c]) return;
+  board[r][c] = 0;
+  score += BLAST_SCORE * level;
+}
+
+function explode(x, y) {
+  for (let r = Math.max(0, y - 1); r <= Math.min(ROWS - 1, y + 1); r++)
+    for (let c = Math.max(0, x - 1); c <= Math.min(COLS - 1, x + 1); c++)
+      destroyCell(r, c);
+}
+
+function strike(x, y) {
+  for (let r = 0; r < ROWS; r++) destroyCell(r, x);
+  for (let c = 0; c < COLS; c++) destroyCell(y, c);
+  board.splice(y, 1);
+  board.unshift(new Array(COLS).fill(0));
+}
+
+function tint(x, y) {
+  let target = y + 1 < ROWS ? board[y + 1][x] : 0;
+  if (!target || target === WILD) {
+    const colors = [...new Set(board.flat())].filter(v => v && v !== WILD);
+    if (!colors.length) return;
+    target = colors[Math.floor(Math.random() * colors.length)];
+  }
+  board = board.map(row => row.map(v => (v === target ? WILD : v)));
+}
+
+function applyGravity() {
+  for (let c = 0; c < COLS; c++) {
+    const stack = board.map(row => row[c]).filter(v => v);
+    const empty = ROWS - stack.length;
+    for (let r = 0; r < ROWS; r++) board[r][c] = r < empty ? 0 : stack[r - empty];
+  }
+}
+
+function applyPowerup(type, x, y) {
+  switch (type) {
+    case BOMB: explode(x, y); break;
+    case BOLT: strike(x, y); break;
+    case TINT: tint(x, y); break;
+    case GRAVITY: applyGravity(); break;
+    case FREEZE: freezeMs = FREEZE_MS; break;
+  }
+  updateHUD();
 }
 
 function ghostY() {
@@ -144,7 +222,8 @@ function softDrop() {
 }
 
 function lockPiece() {
-  merge();
+  if (POWERUPS.includes(current.type)) applyPowerup(current.type, current.x, current.y);
+  else merge();
   clearLines();
   spawn();
 }
@@ -191,6 +270,14 @@ function drawBlock(context, x, y, colorIndex, size, alpha) {
     context.lineWidth = 1;
     context.strokeRect(x * size + 1.5, y * size + 1.5, size - 3, size - 3);
   }
+  const icon = ICONS[colorIndex];
+  if (icon) {
+    context.fillStyle = '#fff';
+    context.font = `${Math.floor(size * 0.6)}px system-ui, sans-serif`;
+    context.textAlign = 'center';
+    context.textBaseline = 'middle';
+    context.fillText(icon, x * size + size / 2, y * size + size / 2 + 1);
+  }
   context.globalAlpha = 1;
 }
 
@@ -231,6 +318,12 @@ function draw() {
   for (let r = 0; r < current.shape.length; r++)
     for (let c = 0; c < current.shape[r].length; c++)
       drawBlock(ctx, current.x + c, current.y + r, current.shape[r][c], BLOCK);
+
+  // barra de tiempo restante de Congelar
+  if (freezeMs > 0) {
+    ctx.fillStyle = '#29b6f6';
+    ctx.fillRect(0, 0, canvas.width * (freezeMs / FREEZE_MS), 5);
+  }
 }
 
 function drawNext() {
@@ -270,7 +363,8 @@ function togglePause() {
 function loop(ts) {
   const dt = ts - lastTime;
   lastTime = ts;
-  dropAccum += dt;
+  if (freezeMs > 0) freezeMs = Math.max(0, freezeMs - dt);
+  else dropAccum += dt;
   if (dropAccum >= dropInterval) {
     dropAccum = 0;
     if (!collide(current.shape, current.x, current.y + 1)) {
@@ -292,6 +386,7 @@ function init() {
   gameOver = false;
   dropInterval = 1000;
   dropAccum = 0;
+  freezeMs = 0;
   lastTime = performance.now();
   next = randomPiece();
   spawn();

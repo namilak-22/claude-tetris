@@ -16,6 +16,7 @@ Implementación del clásico **Tetris** en JavaScript vanilla, usando HTML5 Canv
   - [Cómo ejecutar el juego](#cómo-ejecutar-el-juego)
     - [Opción 1: abrir el archivo directamente](#opción-1-abrir-el-archivo-directamente)
     - [Opción 2: servidor local (recomendado)](#opción-2-servidor-local-recomendado)
+  - [Power-ups](#power-ups)
   - [Controles](#controles)
   - [Cómo funciona](#cómo-funciona)
     - [1. `index.html`](#1-indexhtml)
@@ -36,6 +37,7 @@ Es una versión jugable del Tetris clásico con todas las mecánicas que esperar
 - Tablero de **10 × 20** celdas.
 - Las **7 piezas estándar** (I, O, T, S, Z, J, L) con colores diferenciados.
 - Una pieza de reto, la **tuerca**: un bloque de 3 × 3 con el centro vacío que sale alrededor del 5 % de las veces.
+- Cinco **power-ups** aleatorios (ver [Power-ups](#power-ups)).
 - **Rotación** con _wall kicks_ básicos (pequeños desplazamientos para que la pieza pueda rotar pegada a la pared).
 - **Soft drop** (bajada acelerada) y **hard drop** (caída instantánea).
 - **Pieza fantasma** (_ghost piece_): muestra dónde aterrizará la pieza actual.
@@ -77,6 +79,23 @@ Después abre `http://localhost:8000` en el navegador.
 
 ---
 
+## Power-ups
+
+Cerca del 5 % de las veces (en total) sale un power-up: un bloque de 1×1 con ícono, elegido al azar entre los cinco. Al aterrizar aplica su efecto y desaparece.
+
+| Power-up     | Efecto |
+| ------------ | ------ |
+| 💣 Bomba     | Destruye el área de 3×3 alrededor de donde cae. |
+| ⚡ Rayo      | Vacía la columna y elimina la fila donde cae. |
+| 🎨 Tinte     | Convierte en comodines (★) todos los bloques del color que está justo debajo. Si cae en el piso o sobre un comodín, elige un color al azar. |
+| ⬇️ Gravedad  | Compacta los huecos de cada columna. |
+| ❄️ Congelar  | Detiene la caída automática durante 5 s; puedes seguir moviendo y bajando piezas. |
+
+- Una fila con al menos un **comodín** se limpia aunque le falte un bloque.
+- La Bomba y el Rayo dan 10 puntos × nivel por bloque destruido (no cuentan como líneas).
+
+---
+
 ## Controles
 
 | Tecla     | Acción                            |
@@ -111,12 +130,12 @@ Aporta el aspecto visual con estética _dark / retro arcade_: fondo oscuro, tipo
 
 Contiene toda la lógica del juego. A grandes rasgos:
 
-- **Modelo del tablero**: una matriz `ROWS × COLS` donde cada celda guarda `0` (vacía) o un índice de color (1–8) que identifica la pieza.
+- **Modelo del tablero**: una matriz `ROWS × COLS` donde cada celda guarda `0` (vacía) o un índice de color que identifica la pieza (1–8), un power-up (9–13, que nunca se fija en el tablero) o el comodín (14).
 - **Piezas**: definidas como matrices cuadradas. Para rotar se calcula la transposición + reverso de filas (`rotateCW`).
 - **Detección de colisiones** (`collide`): comprueba que ninguna celda de la pieza salga del tablero ni se solape con bloques ya fijados.
 - **Wall kicks** (`tryRotate`): si la rotación choca, intenta desplazar la pieza ±1 y ±2 columnas antes de descartar el giro.
 - **Game loop** (`loop`): basado en `requestAnimationFrame`, acumula el tiempo transcurrido y baja la pieza una fila cuando se supera `dropInterval`.
-- **Limpieza de líneas** (`clearLines`): recorre el tablero de abajo hacia arriba; cada fila completa se elimina y se inserta una vacía en la cima.
+- **Limpieza de líneas** (`clearLines`): recorre el tablero de abajo hacia arriba; cada fila completa (o con un comodín y un solo hueco) se elimina y se inserta una vacía en la cima.
 - **Puntuación**: usa la tabla clásica `[0, 100, 300, 500, 800]` multiplicada por el nivel actual; el hard drop suma 2 puntos por celda recorrida y el soft drop 1 punto por fila.
 - **Nivel y velocidad**: el nivel sube cada 10 líneas; la velocidad de caída se calcula como `max(100, 1000 − (level − 1) × 90)` milisegundos.
 - **Ghost piece** (`ghostY`): proyecta la posición final de la pieza actual hacia abajo y la dibuja con `globalAlpha = 0.2`.
@@ -161,7 +180,7 @@ Cuando una pieza recién generada ya colisiona al aparecer (`spawn`), se dispara
 03-tetris/
 ├── index.html      # Estructura del DOM y canvas
 ├── style.css       # Estilos del juego (dark theme)
-├── game.js         # Toda la lógica del Tetris (~300 líneas)
+├── game.js         # Toda la lógica del Tetris (~430 líneas)
 └── README.md
 ```
 
@@ -176,9 +195,12 @@ Algunos parámetros fáciles de tunear en `game.js`:
 | `COLS`         | Columnas del tablero                     | `10`                  |
 | `ROWS`         | Filas del tablero                        | `20`                  |
 | `BLOCK`        | Tamaño en píxeles de cada celda          | `30`                  |
-| `COLORS`       | Paleta de colores por tipo de pieza      | 8 colores             |
+| `COLORS`       | Paleta de colores por tipo de pieza      | 14 colores            |
 | `LINE_SCORES`  | Puntos por 1, 2, 3 o 4 líneas eliminadas | `[0,100,300,500,800]` |
 | `NUT_CHANCE`   | Probabilidad de que salga la tuerca      | `0.05`                |
+| `POWERUP_CHANCE` | Probabilidad de que salga un power-up  | `0.05`                |
+| `FREEZE_MS`    | Duración de Congelar en ms               | `5000`                |
+| `BLAST_SCORE`  | Puntos por bloque destruido (× nivel)    | `10`                  |
 | `dropInterval` | Velocidad inicial de caída en ms         | `1000`                |
 
 > Si cambias `COLS`, `ROWS` o `BLOCK`, recuerda ajustar también `width` y `height` del `<canvas id="board">` en `index.html` para que coincida (`COLS × BLOCK` × `ROWS × BLOCK`).

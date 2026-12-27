@@ -23,8 +23,8 @@ There is no build step, linter or test suite. Verify changes by playing the game
 
 `index.html` loads `game.js` as a single classic script. All game state is in module-level `let` variables (`board`, `current`, `next`, `score`, `dropInterval`, `animId`, ...), and `init()` is what resets it, both on load and from the restart button. New state needs to be reset there.
 
-- **Piece type is the color index.** Each value 1–8 identifies a piece and is used in `PIECES` cells, `board` cells (0 = empty) and `COLORS`. A new piece needs matching entries in `PIECES` and `COLORS`, plus an update to `randomPiece()`, which picks the nut (8) with probability `NUT_CHANCE` and otherwise one of the 7 standard pieces.
-- **Loop and locking.** `loop()` (`requestAnimationFrame`) accumulates time and applies gravity every `dropInterval` ms. Gravity, `softDrop` and `hardDrop` all end in `lockPiece()` → `merge()` → `clearLines()` → `spawn()`. A collision inside `spawn()` calls `endGame()`.
+- **Piece type is the color index.** Values 1–8 are pieces, 9–13 are 1×1 power-ups (`POWERUPS`) and 14 is the wildcard (`WILD`, only in `board`/`COLORS`). They are used in `PIECES` cells, `board` cells (0 = empty), `COLORS` and `ICONS`. A new piece needs matching entries in `PIECES` and `COLORS`, plus an update to `randomPiece()`, which picks the nut (8) with probability `NUT_CHANCE`, a random power-up with `POWERUP_CHANCE`, and otherwise one of the 7 standard pieces.
+- **Loop and locking.** `loop()` (`requestAnimationFrame`) accumulates time and applies gravity every `dropInterval` ms. Gravity, `softDrop` and `hardDrop` all end in `lockPiece()` → `merge()` (or `applyPowerup()` for power-ups, which are never written to `board`) → `clearLines()` → `spawn()`. `clearLines()` also clears a row with a wildcard and exactly one gap. Freeze is the `freezeMs` countdown in `loop()`. A collision inside `spawn()` calls `endGame()`.
 - **HUD updates are manual.** Call `updateHUD()` after changing `score`, `lines` or `level`.
 - **Speed.** `dropInterval` is runtime state, not a constant: it starts at 1000 in `init()` and is recalculated in `clearLines()`.
 
