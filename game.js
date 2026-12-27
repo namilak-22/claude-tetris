@@ -428,6 +428,8 @@ document.addEventListener('keydown', e => {
     if (e.code === 'Escape' && !pauseControls.classList.contains('hidden')) {
       showPauseControls(false);
       controlsBtn.focus();
+    } else if (e.code === 'Escape' && e.target === startLevelSelect) {
+      startLevelSelect.blur(); // el primer Escape solo suelta el selector
     } else {
       togglePause();
     }
