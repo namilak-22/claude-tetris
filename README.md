@@ -98,13 +98,22 @@ Cerca del 5 % de las veces (en total) sale un power-up: un bloque de 1×1 con í
 
 ## Controles
 
-| Tecla     | Acción                            |
-| --------- | --------------------------------- |
-| `←` / `→` | Mover la pieza horizontalmente    |
-| `↑` o `X` | Rotar la pieza en sentido horario |
-| `↓`       | Soft drop (bajar más rápido)      |
-| `Espacio` | Hard drop (caída instantánea)     |
-| `P`       | Pausar / reanudar                 |
+| Tecla          | Acción                            |
+| -------------- | --------------------------------- |
+| `←` / `→`      | Mover la pieza horizontalmente    |
+| `↑` o `X`      | Rotar la pieza en sentido horario |
+| `↓`            | Soft drop (bajar más rápido)      |
+| `Espacio`      | Hard drop (caída instantánea)     |
+| `P` o `Escape` | Pausar / reanudar                 |
+
+Al pausar se abre un menú con:
+
+- **Reanudar**: vuelve a la partida.
+- **Reiniciar**: empieza una partida nueva sin recargar la página.
+- **Ver controles**: muestra la lista de teclas; `Escape` o **Volver** regresan al menú.
+- **Nivel inicial** (1 a 10): se aplica a la próxima partida y se conserva hasta recargar la página.
+
+Mientras el menú está abierto, las teclas no afectan al juego. Las que sigan presionadas al reanudar se ignoran hasta que las sueltes.
 
 El panel lateral incluye un switch de tema: inicia en modo oscuro y puede cambiar a modo claro. La elección se guarda en `localStorage`.
 
@@ -137,7 +146,7 @@ Contiene toda la lógica del juego. A grandes rasgos:
 - **Game loop** (`loop`): basado en `requestAnimationFrame`, acumula el tiempo transcurrido y baja la pieza una fila cuando se supera `dropInterval`.
 - **Limpieza de líneas** (`clearLines`): recorre el tablero de abajo hacia arriba; cada fila completa (o con un comodín y un solo hueco) se elimina y se inserta una vacía en la cima.
 - **Puntuación**: usa la tabla clásica `[0, 100, 300, 500, 800]` multiplicada por el nivel actual; el hard drop suma 2 puntos por celda recorrida y el soft drop 1 punto por fila.
-- **Nivel y velocidad**: el nivel sube cada 10 líneas; la velocidad de caída se calcula como `max(100, 1000 − (level − 1) × 90)` milisegundos.
+- **Nivel y velocidad**: la partida empieza en el nivel inicial elegido (1 por defecto) y sube uno cada 10 líneas (`nivel inicial + floor(lines / 10)`); la velocidad de caída se calcula como `max(100, 1000 − (level − 1) × 90)` milisegundos.
 - **Ghost piece** (`ghostY`): proyecta la posición final de la pieza actual hacia abajo y la dibuja con `globalAlpha = 0.2`.
 
 ### Flujo del juego
