@@ -34,6 +34,99 @@
   --shadow: rgba(40, 40, 80, 0.2);
 }
 
+/* ---- Skins ---- */
+/* Retro no sobrescribe nada: usa los colores base de cada tema. */
+/* Neon va con fondo negro tanto en tema oscuro como claro. */
+[data-skin="neon"] {
+  --bg: #000000;
+  --text: #e8f7ff;
+  --accent: #00f5ff;
+  --accent-hover: #8afbff;
+  --btn-text: #000000;
+  --canvas-bg: #000000;
+  --border: #1f3b66;
+  --label: #7d8bd0;
+  --muted: #9aa6d8;
+  --kbd-bg: #0b0b1c;
+  --kbd-border: #33407a;
+  --kbd-text: #c5d0ff;
+  --overlay-bg: rgba(0, 0, 0, 0.78);
+  --danger: #ff2d95;
+  --shadow: rgba(0, 245, 255, 0.35);
+}
+
+[data-skin="pastel"] {
+  --bg: #2b2638;
+  --text: #f3ecfa;
+  --accent: #f5b8d0;
+  --accent-hover: #ffd0e2;
+  --btn-text: #2b2638;
+  --canvas-bg: #322c42;
+  --border: #4d4466;
+  --label: #a99cc4;
+  --muted: #bfb3d6;
+  --kbd-bg: #3b3450;
+  --kbd-border: #5d5280;
+  --kbd-text: #e4d9f5;
+  --overlay-bg: rgba(43, 38, 56, 0.75);
+  --danger: #ffab9f;
+  --shadow: rgba(20, 10, 40, 0.45);
+}
+
+[data-theme="light"][data-skin="pastel"] {
+  --bg: #fdf1f7;
+  --text: #4a3b63;
+  --accent: #8e5ba8;
+  --accent-hover: #76478f;
+  --btn-text: #ffffff;
+  --canvas-bg: #fffafd;
+  --border: #e8cfe0;
+  --label: #80669a;
+  --muted: #6f5a88;
+  --kbd-bg: #f6e3f0;
+  --kbd-border: #d9bfe0;
+  --kbd-text: #4a3b63;
+  --overlay-bg: rgba(253, 241, 247, 0.8);
+  --danger: #c2416b;
+  --shadow: rgba(142, 91, 168, 0.22);
+}
+
+[data-skin="pixel"] {
+  --bg: #14130f;
+  --text: #f1e9d2;
+  --accent: #f9a825;
+  --accent-hover: #ffc046;
+  --btn-text: #14130f;
+  --canvas-bg: #1f1d17;
+  --border: #6b6347;
+  --label: #a39a7a;
+  --muted: #bdb595;
+  --kbd-bg: #2c2920;
+  --kbd-border: #6b6347;
+  --kbd-text: #f1e9d2;
+  --overlay-bg: rgba(20, 19, 15, 0.78);
+  --danger: #ff6e5a;
+  --shadow: rgba(0, 0, 0, 0.7);
+}
+
+[data-theme="light"][data-skin="pixel"] {
+  --bg: #e9e3cf;
+  --text: #2b2718;
+  --accent: #9a4d00;
+  --accent-hover: #7a3d00;
+  --btn-text: #ffffff;
+  --canvas-bg: #f7f3e4;
+  --border: #8a8161;
+  --label: #655d40;
+  --muted: #524b33;
+  --kbd-bg: #ddd5ba;
+  --kbd-border: #8a8161;
+  --kbd-text: #2b2718;
+  --overlay-bg: rgba(233, 227, 207, 0.82);
+  --danger: #b3261e;
+  --shadow: rgba(60, 50, 20, 0.3);
+}
+
 *, *::before, *::after {
   box-sizing: border-box;
   margin: 0;
@@ -116,6 +209,24 @@ body {
   border: 1px solid var(--border);
   background: var(--canvas-bg);
   border-radius: 4px;
+}
+
+/* ---- Selector de skin ---- */
+.skin-select {
+  width: 100%;
+  background: var(--kbd-bg);
+  color: var(--kbd-text);
+  border: 1px solid var(--kbd-border);
+  border-radius: 4px;
+  padding: 4px 6px;
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.skin-select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 /* ---- Controles ---- */

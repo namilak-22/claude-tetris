@@ -257,32 +257,23 @@ function applyTheme(theme) {
 
 function drawBlock(context, x, y, colorIndex, size, alpha) {
   if (!colorIndex) return;
-  const color = COLORS[colorIndex];
+  const skin = activeSkin();
+  context.save(); // que el skin no deje estado (sombras, trazos) en el canvas
   context.globalAlpha = alpha ?? 1;
-  context.fillStyle = color;
-  context.fillRect(x * size + 1, y * size + 1, size - 2, size - 2);
-  // highlight
-  context.fillStyle = 'rgba(255,255,255,0.12)';
-  context.fillRect(x * size + 1, y * size + 1, size - 2, 4);
-  const edge = BLOCK_EDGE[currentTheme()];
-  if (edge) {
-    context.strokeStyle = edge;
-    context.lineWidth = 1;
-    context.strokeRect(x * size + 1.5, y * size + 1.5, size - 3, size - 3);
-  }
+  skin.drawBlock(context, x * size, y * size, size, skin.colors[colorIndex]);
   const icon = ICONS[colorIndex];
   if (icon) {
-    context.fillStyle = '#fff';
+    context.fillStyle = skin.iconColor;
     context.font = `${Math.floor(size * 0.6)}px system-ui, sans-serif`;
     context.textAlign = 'center';
     context.textBaseline = 'middle';
     context.fillText(icon, x * size + size / 2, y * size + size / 2 + 1);
   }
-  context.globalAlpha = 1;
+  context.restore();
 }
 
 function drawGrid() {
-  ctx.strokeStyle = GRID_COLORS[currentTheme()];
+  ctx.strokeStyle = activeSkin().grid[currentTheme()];
   ctx.lineWidth = 0.5;
   for (let c = 1; c < COLS; c++) {
     ctx.beginPath();

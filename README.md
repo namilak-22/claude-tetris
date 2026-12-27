@@ -96,6 +96,21 @@ Cerca del 5 % de las veces (en total) sale un power-up: un bloque de 1×1 con í
 
 ---
 
+## Skins
+
+El selector **SKIN** del panel lateral cambia la apariencia del tablero, la siguiente pieza, la página y el panel, sin recargar. La elección se guarda en `localStorage`.
+
+| Skin      | Apariencia |
+| --------- | ---------- |
+| Retro     | Bloques cuadrados de colores planos (por defecto). |
+| Neon      | Fondo negro y bloques con resplandor (`shadowBlur`), también en modo claro. |
+| Pastel    | Colores suaves y bloques con esquinas redondeadas. |
+| Pixel art | Textura de píxeles dibujada sobre cada bloque. |
+
+Retro, Pastel y Pixel art respetan el tema claro/oscuro. Los skins están definidos en `skins.js`.
+
+---
+
 ## Controles
 
 | Tecla     | Acción                            |
