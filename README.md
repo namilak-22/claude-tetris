@@ -18,6 +18,7 @@ Implementación del clásico **Tetris** en JavaScript vanilla, usando HTML5 Canv
     - [Opción 2: servidor local (recomendado)](#opción-2-servidor-local-recomendado)
   - [Power-ups](#power-ups)
   - [Controles](#controles)
+  - [Récords](#récords)
   - [Cómo funciona](#cómo-funciona)
     - [1. `index.html`](#1-indexhtml)
     - [2. `style.css`](#2-stylecss)
@@ -107,6 +108,19 @@ Cerca del 5 % de las veces (en total) sale un power-up: un bloque de 1×1 con í
 | `P`       | Pausar / reanudar                 |
 
 El panel lateral incluye un switch de tema: inicia en modo oscuro y puede cambiar a modo claro. La elección se guarda en `localStorage`.
+
+---
+
+## Récords
+
+Al abrir el juego aparece una pantalla de inicio con la tabla de récords y el botón **Jugar**.
+
+- Se guardan las **5 mejores puntuaciones** (mayores que 0) con nombre y líneas.
+- Si al terminar tu puntuación entra al top, se resalta y puedes escribir tu nombre (máximo 12 caracteres). Si pulsas **Reiniciar** sin guardar, se guarda con lo que hayas escrito o como «Anónimo».
+- También se muestran el **mejor combo** (piezas consecutivas que limpian al menos una línea) y las **líneas máximas** logradas en una sola partida.
+- **Borrar récords** elimina todo, previa confirmación.
+
+Los datos se guardan en `localStorage`, en la clave `records`; no salen de tu navegador.
 
 ---
 

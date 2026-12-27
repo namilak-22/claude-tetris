@@ -224,7 +224,9 @@ function softDrop() {
 function lockPiece() {
   if (POWERUPS.includes(current.type)) applyPowerup(current.type, current.x, current.y);
   else merge();
+  const linesBefore = lines;
   clearLines();
+  records.lock(lines > linesBefore); // antes de spawn(), que puede terminar la partida
   spawn();
 }
 
@@ -343,6 +345,7 @@ function endGame() {
   overlayTitle.textContent = 'GAME OVER';
   overlayScore.textContent = `Puntuación: ${score.toLocaleString()}`;
   overlay.classList.remove('hidden');
+  records.end();
 }
 
 function togglePause() {
@@ -387,6 +390,7 @@ function init() {
   dropInterval = 1000;
   dropAccum = 0;
   freezeMs = 0;
+  records.reset();
   lastTime = performance.now();
   next = randomPiece();
   spawn();
@@ -431,5 +435,3 @@ themeToggle.addEventListener('click', () => {
 });
 
 applyTheme(currentTheme());
-
-init();
